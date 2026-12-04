@@ -1,0 +1,7 @@
+**
+!out/*.js
+!images/icon.png
+!README.md
+!LICENSE
+!CHANGELOG.md
+!package.json

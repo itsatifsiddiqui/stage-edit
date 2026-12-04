@@ -1,0 +1,67 @@
+{
+  "name": "stage-edit",
+  "displayName": "Stage Edit",
+  "description": "Edit the staged copy of a file right in the staged diff, with Go to Definition.",
+  "publisher": "itsatifsiddiqui",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/itsatifsiddiqui/stage-edit"
+  },
+  "icon": "images/icon.png",
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "staged",
+    "index",
+    "stage",
+    "diff",
+    "edit"
+  ],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onFileSystem:staged"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "vscode:prepublish": "npm run compile",
+    "test:unit": "npm run compile && node --test out/test/unit/git.test.js",
+    "test:integration": "npm run compile && vscode-test",
+    "test": "npm run test:unit && vscode-test",
+    "package": "vsce package",
+    "publish:vsce": "vsce publish",
+    "publish:ovsx": "ovsx publish"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "~1.80.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "mocha": "^12.0.3",
+    "ovsx": "^1.4.0",
+    "typescript": "^7.0.2"
+  }
+}
