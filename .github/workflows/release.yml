@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  # Lets vsce publish with Marketplace Trusted Publishing, since global Azure DevOps PATs are retired.
+  id-token: write
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    # Only publish when every test passed on macOS, Windows and Linux.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vsce package -o stage-edit.vsix
+      - name: Publish to the VS Code Marketplace
+        run: npx vsce publish --oidc --packagePath stage-edit.vsix
+      - name: Publish to Open VSX
+        run: npx ovsx publish stage-edit.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      - name: Attach the .vsix to a GitHub release
+        run: gh release create "$GITHUB_REF_NAME" stage-edit.vsix --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
