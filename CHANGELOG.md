@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- New versions are now published automatically. No change in how the extension works.
+
 ## 0.1.0
 
 - Click a file under Staged Changes to get an editable staged copy, saved straight into the git index.
