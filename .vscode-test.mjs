@@ -16,14 +16,16 @@ git('config', 'core.autocrlf', 'false');
 write('a.js', 'function hello() {\n  return 1;\n}\nhello();\n');
 write('b.js', 'const one = 1;\nconst two = 2;\nconst three = 3;\nconst four = 4;\n');
 write('target.txt', 'target\n');
+write('auto.js', 'const auto = 1;\n');
 // The index can hold a symlink on every system, even where git checks symlinks out as plain files.
 git('update-index', '--add', '--cacheinfo', `120000,${git('hash-object', '-w', 'a.js')},link`);
-git('add', 'a.js', 'b.js', 'target.txt');
+git('add', 'a.js', 'b.js', 'target.txt', 'auto.js');
 git('commit', '-qm', 'base');
 write('a.js', 'function hello() {\n  return 1;\n}\n// added comment\nhello();\n');
 write('b.js', 'const one = 1;\nconst two = 2;\n// added comment\nconst three = 3;\nconst four = 4;\n');
 write('new.js', 'const added = 1;\n// added comment\n');
-git('add', 'a.js', 'b.js', 'new.js');
+write('auto.js', 'const auto = 1;\n// added comment\n');
+git('add', 'a.js', 'b.js', 'new.js', 'auto.js');
 git('update-index', '--cacheinfo', `120000,${git('hash-object', '-w', 'b.js')},link`);
 
 export default defineConfig({

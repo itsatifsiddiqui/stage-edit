@@ -19,6 +19,8 @@ A common use: you staged a file, then spot a leftover comment or debug line whil
 2. Click the file under **Staged Changes**. The diff opens with the title `<file> (HEAD ↔ Staged, editable)`.
 3. Edit the right side and save. The staged copy and your real file are both updated.
 
+Saving is what updates git. VS Code Auto Save works too, so with it on you don't need to press save.
+
 ## What happens in special cases
 
 | Case | What happens |

@@ -145,4 +145,46 @@ describe('Stage Edit', () => {
     });
     assert.ok(fromRealFile, JSON.stringify(locations));
   });
+
+  describe('with Auto Save', () => {
+    const files = () => vscode.workspace.getConfiguration('files');
+
+    after(async () => {
+      await files().update('autoSave', undefined, vscode.ConfigurationTarget.Global);
+      await files().update('autoSaveDelay', undefined, vscode.ConfigurationTarget.Global);
+    });
+
+    async function editStagedAutoJs(line: number, text: string | undefined): Promise<vscode.TextDocument> {
+      await openStagedDiff(api, 'auto.js');
+      const tab = await waitFor('the staged tab', () => diffTab('auto.js', 'staged'));
+      const doc = await vscode.workspace.openTextDocument((tab.input as vscode.TabInputTextDiff).modified);
+      await replaceLine(doc, line, text);
+      return doc;
+    }
+
+    it('saves the staged copy after a delay, without an explicit save', async () => {
+      await files().update('autoSave', 'afterDelay', vscode.ConfigurationTarget.Global);
+      await files().update('autoSaveDelay', 300, vscode.ConfigurationTarget.Global);
+      const doc = await editStagedAutoJs(1, undefined);
+
+      const expected = 'const auto = 1;\n';
+      await waitFor('the index to get the edit', () => git('show', ':auto.js') === expected);
+      await waitFor('the real file to get the edit', () => fs.readFileSync(fileUri('auto.js').fsPath, 'utf8') === expected);
+      await waitFor('the staged copy to be saved', () => !doc.isDirty);
+    });
+
+    it('saves the staged copy when focus moves to another editor', async () => {
+      await files().update('autoSave', 'onFocusChange', vscode.ConfigurationTarget.Global);
+      const doc = await editStagedAutoJs(1, 'const focus = 2;\n');
+      // Check it stays unsaved first, so the save below can only come from the focus change.
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      assert.ok(doc.isDirty);
+      await vscode.window.showTextDocument(fileUri('target.txt'));
+
+      const expected = 'const auto = 1;\nconst focus = 2;\n';
+      await waitFor('the index to get the edit', () => git('show', ':auto.js') === expected);
+      await waitFor('the real file to get the edit', () => fs.readFileSync(fileUri('auto.js').fsPath, 'utf8') === expected);
+      await waitFor('the staged copy to be saved', () => !doc.isDirty);
+    });
+  });
 });
